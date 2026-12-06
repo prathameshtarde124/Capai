@@ -499,6 +499,28 @@ try {
     '--args', JSON.stringify({ adds: [{ type: 'image', assetId: imageAssetId }] }),
     '--project', created.id, '--apply',
   ]);
+  const sceneFixture = join(HOME, 'scenes.mp4');
+  execFileSync(ffmpegBin(), [
+    '-v', 'error', '-f', 'lavfi', '-i', 'color=black:size=160x90:duration=1',
+    '-f', 'lavfi', '-i', 'color=white:size=160x90:duration=1',
+    '-filter_complex', '[0:v][1:v]concat=n=2:v=1:a=0[v]',
+    '-map', '[v]', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', sceneFixture,
+  ]);
+  const sceneImport = occJson<CallJson>([
+    'tools', 'call', 'import_asset', '--args', JSON.stringify({ path: sceneFixture }),
+    '--project', created.id, '--apply', '--json',
+  ]);
+  const importedScene = sceneImport.ops[0]?.result as { imported?: Array<{ id: string }> };
+  const sceneAssetId = importedScene.imported?.[0]?.id;
+  assert.ok(sceneAssetId, 'the scene fixture must land in the pool');
+  const analysisArgs = ['analyze', created.id, '--asset', sceneAssetId, '--json'];
+  const analysis = occJson<{ scenes: { startMs: number; endMs: number }[] }>(analysisArgs);
+  assert.deepEqual(analysis.scenes.map(({ startMs, endMs }) => [startMs, endMs]), [[0, 1_000], [1_000, 2_000]]);
+  const repeated = occ(analysisArgs);
+  assert.equal(repeated.status, 0, repeated.stderr);
+  assert.match(repeated.stderr, /Loaded footage analysis from the project cache/);
+  assert.deepEqual(JSON.parse(repeated.stdout), analysis);
+
   const stubPath = join(HOME, 'capcut-stub.mjs');
   const stubDraftPath = join(HOME, 'stubbed-draft');
   writeFileSync(stubPath, [

@@ -11,6 +11,7 @@
 //  * ownership is claimed while the session lives, so an open editor blocks the
 //    write instead of racing it.
 import { OfflineExternalEditRuntime } from '../server/external-agent/offline-runtime.ts';
+import { isFailedToolResult, toolFailureReason } from '../src/agent/toolFailure.ts';
 import { CliError } from './errors.ts';
 
 export const CLI_CLIENT_NAME = 'occ CLI';
@@ -65,7 +66,7 @@ async function operationCount(runtime: OfflineExternalEditRuntime, editSessionId
 export async function runToolSession(
   projectId: string,
   invocations: readonly ToolInvocation[],
-  options: { readonly apply: boolean; readonly summary?: string },
+  options: { readonly apply: boolean; readonly summary?: string; readonly verifySnapshot?: () => Promise<void> },
 ): Promise<SessionOutcome> {
   const runtime = await OfflineExternalEditRuntime.create(projectId, editorUrl(projectId));
   try {
@@ -74,12 +75,14 @@ export async function runToolSession(
       approvalMode: 'auto',
     });
     const editSessionId = editSessionIdOf(begun);
+    await options.verifySnapshot?.();
     const executions: ToolExecution[] = [];
     for (const invocation of invocations) {
-      executions.push({
-        tool: invocation.tool,
-        result: await runtime.execute(invocation.tool, { ...invocation.args, editSessionId }),
-      });
+      const result = await runtime.execute(invocation.tool, { ...invocation.args, editSessionId });
+      if (options.verifySnapshot && isFailedToolResult(result)) {
+        throw new CliError(`${invocation.tool}: ${toolFailureReason(result)}`);
+      }
+      executions.push({ tool: invocation.tool, result });
     }
     // A commit needs staged changes; an operation that legitimately changes nothing
     // (all imported files were duplicates, an idempotent re-run) must not fail. Ask
@@ -95,6 +98,10 @@ export async function runToolSession(
         ...(options.summary ? { summary: options.summary } : {}),
       })
       : await runtime.execute('discard_edit_session', { editSessionId });
+    if (options.verifySnapshot && options.apply
+      && (!terminal || typeof terminal !== 'object' || !('status' in terminal) || terminal.status !== 'applied')) {
+      throw new CliError('The editor did not confirm an applied revision.');
+    }
     return { applied: options.apply, executions, terminal, noChanges: false };
   } finally {
     await runtime.dispose();

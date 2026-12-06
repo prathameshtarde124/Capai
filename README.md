@@ -104,6 +104,10 @@ If OpenChatCut helps you, you can support its continued development on Ko-fi or 
 
 ---
 
+## Capai development branch
+
+Capai adds a llama.cpp provider, a bounded local timeline planner and a local footage analysis workflow to OpenChatCut. See the [Capai setup guide](docs/local-director.md), [architecture](docs/architecture.md) and [implementation status](PROGRESS.md).
+
 ## What is OpenChatCut?
 
 OpenChatCut is an **open-source ChatCut alternative**: a video editor that brings **conversational agents** and **professional timeline editing** into the same workspace. It is independent open source (AGPL), not affiliated with the commercial ChatCut product.

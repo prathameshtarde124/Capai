@@ -172,6 +172,13 @@ export const LLM_PROVIDER_PRESETS = [
     baseUrl: 'https://api.runcrate.ai/v1',
     defaultModel: 'deepseek-ai/DeepSeek-V4.1-Flash',  },
   {
+    id: 'llama-cpp',
+    label: 'llama.cpp (Local)',
+    protocol: 'openai-compatible',
+    baseUrl: 'http://127.0.0.1:8089/v1',
+    defaultModel: 'capai-director',
+  },
+  {
     id: 'ollama',
     label: 'Ollama (Local)',
     protocol: 'openai-compatible',
@@ -224,7 +231,7 @@ export function requireLlmProvider(value: unknown): LlmProvider {
 
 export function isLocalLlmProvider(provider: unknown): boolean {
   const normalized = normalizeLlmProvider(provider);
-  return normalized === 'ollama' || normalized === 'lmstudio';
+  return normalized === 'llama-cpp' || normalized === 'ollama' || normalized === 'lmstudio';
 }
 
 export function llmProviderPreset(provider: unknown): LlmProviderPreset {

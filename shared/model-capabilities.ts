@@ -1,5 +1,5 @@
 import modelsDevCatalog from '../assets/model-capabilities/models-dev.json' with { type: 'json' };
-import { LLM_PROVIDER_PRESETS, type LlmProvider } from './llm-providers.js';
+import { isLocalLlmProvider, LLM_PROVIDER_PRESETS, type LlmProvider } from './llm-providers.js';
 import { filterSelectableModels } from './model-retirements.js';
 
 export const MODEL_CAPABILITY_OVERRIDES_KEY = 'AGENT_MODEL_CAPABILITY_OVERRIDES';
@@ -263,7 +263,7 @@ export function listVisionModels(
   const ids = filterSelectableModels(
     Object.keys(catalog).filter((id) => (catalog[id]?.input ?? []).includes('image')),
   );
-  if (ids.length === 0 && provider !== 'ollama' && provider !== 'lmstudio') return [];
+  if (ids.length === 0 && !isLocalLlmProvider(provider)) return [];
   if (configuredModel && !ids.includes(configuredModel)) return [...ids, configuredModel];
   return ids;
 }

@@ -31,6 +31,19 @@ export function resolveLlmBaseUrl(
 ): string {
   const provider = normalizeServerLlmProvider(providerValue);
   const configured = typeof configuredValue === 'string' ? configuredValue.trim().replace(/\/+$/, '') : '';
+  if (provider === 'llama-cpp') {
+    const local = new URL(configured || llmProviderPreset(provider).baseUrl);
+    if (local.protocol !== 'http:'
+      || !['127.0.0.1', 'localhost'].includes(local.hostname)
+      || local.username || local.password || local.search || local.hash
+      || (local.pathname !== '/v1' && local.pathname !== '/')) {
+      throw new Error('llama.cpp requires a loopback HTTP API URL, such as http://127.0.0.1:8089/v1');
+    }
+    // Normalize localhost to the same IPv4 interface as the supported launch command.
+    local.hostname = '127.0.0.1';
+    local.pathname = '/v1';
+    return local.href;
+  }
   if (configured) {
     // Before the AI SDK migration the UI required a service root without /v1,
     // and the client always inserted /v1. An absent format marker identifies

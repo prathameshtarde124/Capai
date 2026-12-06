@@ -4,9 +4,11 @@
 // and a static import chain from main.ts would freeze it too early.
 import { flagBoolean, type CommandLine } from './args.ts';
 import { UsageError } from './errors.ts';
+import { runAnalyzeCommand } from './commands/analyze.ts';
 import { runEditCommand } from './commands/edit.ts';
 import { runExportCommand } from './commands/export.ts';
 import { runItemCommand } from './commands/item.ts';
+import { runLocalEditCommand } from './commands/local-edit.ts';
 import { runMediaCommand } from './commands/media.ts';
 import { runProjectCommand } from './commands/project.ts';
 import { runRenderCommand } from './commands/render.ts';
@@ -27,6 +29,10 @@ export async function runCommand(commandLine: CommandLine): Promise<void> {
       return runToolsCommand(positionals, commandLine, json);
     case 'edit':
       return runEditCommand(subLine(commandLine, positionals), json);
+    case 'analyze':
+      return runAnalyzeCommand(subLine(commandLine, positionals), json);
+    case 'local-edit':
+      return runLocalEditCommand(subLine(commandLine, positionals), json);
     case 'item':
       return runItemCommand(positionals, commandLine, json);
     case 'media':

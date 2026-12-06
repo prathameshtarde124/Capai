@@ -25,6 +25,8 @@ Usage
   occ tools ls [--all] [--json]
   occ tools call <tool> [--args '<json>' | --args @file.json] [--apply] [--json]
   occ edit --ops '[{"tool":"set_aspect_ratio","args":{"ratio":"9:16"}}]' [--apply] [--json]
+  occ analyze <project> --asset <id> [--transcribe] [--language auto|hi|en] [--vision] [--json]
+  occ local-edit <project> --instruction "<edit>" [--apply] [--json]
   occ where [--json]
 
 Global flags
@@ -34,8 +36,8 @@ Global flags
   --help                       this text
 
 Writes
-  Only \`occ tools call --apply\` writes. It opens one offline edit session, commits
-  atomically through the same revision check the app uses, and snapshots a pre-edit
+  Edit commands with --apply open one offline edit session, commit
+  atomically through the same revision check the app uses, and snapshot a pre-edit
   version, so every committed command is undoable from the app's version history.
   Without --apply the draft is discarded and the project is left untouched.
 

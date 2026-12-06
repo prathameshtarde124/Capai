@@ -3,7 +3,7 @@ import { open, stat, unlink, type FileHandle } from 'node:fs/promises';
 import { spawn } from 'node:child_process';
 import { proxyCurlArgs } from '../outbound-proxy.ts';
 
-export const MAX_CACHE_FILE_BYTES = 2 * 1024 * 1024 * 1024; // 2 GiB hard cap
+export const MAX_CACHE_FILE_BYTES = 2 * 1024 * 1024 * 1024; // 2 GiB cap for files without a pinned catalog size
 const CURL_TIMEOUT_S = 1800;
 const CURL_ROUNDS = 6; // each round also retries internally (--retry 8)
 const PARALLEL_CHUNKS = 4; // per-connection throttling → parallel byte ranges
@@ -38,7 +38,7 @@ async function reportFileProgress(context: CurlContext, path: string): Promise<v
 function curlArgs(
   url: string, out: string, range: string | undefined, maxBytes: number, noProxy: boolean,
 ): string[] {
-  const transferLimit = Math.min(MAX_CACHE_FILE_BYTES, maxBytes + 64 * 1024);
+  const transferLimit = Math.min(Math.max(MAX_CACHE_FILE_BYTES, maxBytes), maxBytes + 64 * 1024);
   const args = [
     '-sSL', '--fail', '--max-time', String(CURL_TIMEOUT_S),
     '--max-filesize', String(transferLimit),
@@ -134,7 +134,7 @@ function probeRemoteSize(url: string, expectedBytes: number | undefined, signal?
       if (code !== 0) { reject(new Error(`range probe failed (curl exit ${code})`)); return; }
       const match = /content-range:\s*bytes\s+\d+-\d+\/(\d+)/i.exec(stdout);
       const size = match ? Number(match[1]) : NaN;
-      if (!Number.isFinite(size) || size <= 0 || size > MAX_CACHE_FILE_BYTES) {
+      if (!Number.isFinite(size) || size <= 0 || size > (expectedBytes ?? MAX_CACHE_FILE_BYTES)) {
         reject(new Error(`invalid content-range: ${stdout.slice(0, 160)}`));
         return;
       }

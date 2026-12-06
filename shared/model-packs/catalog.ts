@@ -1,4 +1,4 @@
-export type ModelPackId = 'rhythm-lite' | 'music-semantics-lite' | 'visual-semantics-lite';
+export type ModelPackId = 'rhythm-lite' | 'music-semantics-lite' | 'visual-semantics-lite' | 'capai-director' | 'capai-vision';
 
 export type ModelPackCapability =
   | '节拍定位'
@@ -9,7 +9,9 @@ export type ModelPackCapability =
   | '音乐相似度'
   | '画面语义向量'
   | '中文画面检索'
-  | '重复镜头检测';
+  | '重复镜头检测'
+  | 'Local edit planning'
+  | 'Local frame description';
 
 export interface ModelPackFile {
   readonly path: string;
@@ -156,6 +158,45 @@ export const MODEL_PACKS = [
       },
     ],
   },
+  {
+    id: 'capai-director',
+    label: 'Qwen3 4B Director',
+    description: 'Quantized reasoning model for the local llama.cpp editing workflow.',
+    modelId: 'unsloth/Qwen3-4B-Instruct-2507-GGUF',
+    revision: 'a06e946bb6b655725eafa393f4a9745d460374c9',
+    license: 'Apache-2.0',
+    sizeBytes: 2_497_281_120,
+    recommendedMemoryBytes: 6 * GIB,
+    capabilities: ['Local edit planning'],
+    files: [{
+      path: 'Qwen3-4B-Instruct-2507-Q4_K_M.gguf',
+      sizeBytes: 2_497_281_120,
+      sha256: '3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597',
+    }],
+  },
+  {
+    id: 'capai-vision',
+    label: 'SmolVLM 256M Vision',
+    description: 'Compact image model and projector for local scene descriptions via llama.cpp.',
+    modelId: 'ggml-org/SmolVLM-256M-Instruct-GGUF',
+    revision: 'b9e4379657e1450d04d02eec8e345667265b0a00',
+    license: 'Apache-2.0',
+    sizeBytes: 278_824_384,
+    recommendedMemoryBytes: 2 * GIB,
+    capabilities: ['Local frame description'],
+    files: [
+      {
+        path: 'SmolVLM-256M-Instruct-Q8_0.gguf',
+        sizeBytes: 175_054_528,
+        sha256: '2a31195d3769c0b0fd0a4906201666108834848db768af11de1d2cef7cd35e65',
+      },
+      {
+        path: 'mmproj-SmolVLM-256M-Instruct-Q8_0.gguf',
+        sizeBytes: 103_769_856,
+        sha256: '7e943f7c53f0382a6fc41b6ee0c2def63ba4fded9ab8ed039cc9e2ab905e0edd',
+      },
+    ],
+  },
 ] as const satisfies readonly ModelPackDefinition[];
 
 export function modelPackDefinition(id: string): ModelPackDefinition | undefined {
@@ -165,6 +206,8 @@ export function modelPackDefinition(id: string): ModelPackDefinition | undefined
 const MUSIC_PACK_PAGE = { zh: '节拍与音乐分析', en: 'Beat and music analysis' } as const;
 /** The 设置 → 本地模型 page whose buttons install each pack. */
 const PACK_SETTINGS_PAGES = new Map<string, { readonly zh: string; readonly en: string }>([
+  ['capai-director', { zh: 'llama.cpp models', en: 'llama.cpp models' }],
+  ['capai-vision', { zh: 'llama.cpp models', en: 'llama.cpp models' }],
   ['rhythm-lite', MUSIC_PACK_PAGE],
   ['music-semantics-lite', MUSIC_PACK_PAGE],
   ['visual-semantics-lite', { zh: '画面语义搜索', en: 'Visual semantic search' }],

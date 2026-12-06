@@ -173,7 +173,7 @@ function downloadExpectation(
   const bytes = fixed?.sizeBytes ?? options.expectedBytes;
   const sha256 = fixed?.sha256 ?? options.expectedSha256;
   if (bytes !== undefined
-    && (!Number.isSafeInteger(bytes) || bytes <= 0 || bytes > MAX_CACHE_FILE_BYTES)) {
+    && (!Number.isSafeInteger(bytes) || bytes <= 0 || bytes > (fixed?.sizeBytes ?? MAX_CACHE_FILE_BYTES))) {
     throw new Error(`invalid expected model size: ${bytes}`);
   }
   if (sha256 !== undefined && (!bytes || !/^[a-f0-9]{64}$/.test(sha256))) {

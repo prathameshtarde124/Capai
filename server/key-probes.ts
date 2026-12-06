@@ -106,7 +106,9 @@ function llmProbe(provider: LlmProvider): ProbeDef {
           ? { 'x-goog-api-key': key }
           : key ? bearer(key) : {};
       const root = resolveLlmBaseUrl(provider, get(baseUrlName), AI_SDK_BASE_URL_FORMAT);
-      return fetchWithProxy(`${root}/models`, { signal: t(), headers });
+      return fetchWithProxy(`${root}/models`, {
+        signal: t(), headers, ...(provider === 'llama-cpp' ? { redirect: 'error' as const } : {}),
+      });
     },
     models: parseModelCatalog,
   };

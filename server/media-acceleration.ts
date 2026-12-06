@@ -1,4 +1,6 @@
 import { spawn } from 'node:child_process';
+import { constants } from 'node:fs';
+import { access } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { ffmpegThreadArgs } from './media-process.ts';
 
@@ -145,6 +147,14 @@ export async function probeEncoderQualityMode(
 export async function resolveHwDecodeArgs(ffmpeg: string, encoder?: H264Encoder): Promise<string[]> {
   const candidate = hwDecodeArgs(encoder);
   if (!candidate.length) return [];
+  // An FFmpeg build can advertise VA-API even on hosts without a render device.
+  if (candidate[1] === 'vaapi') {
+    const usable = await access(resolveVaapiDevice(), constants.R_OK | constants.W_OK).then(
+      () => true,
+      () => false,
+    );
+    if (!usable) return [];
+  }
   const available = await availableHwAccels(ffmpeg);
   return available.has(candidate[1]!) ? candidate : [];
 }
