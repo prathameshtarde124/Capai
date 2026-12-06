@@ -21,6 +21,8 @@ export interface ToolInvocation {
   readonly args: Readonly<Record<string, unknown>>;
 }
 
+type ExecuteTool = (invocation: ToolInvocation) => Promise<unknown>;
+
 export interface ToolExecution {
   readonly tool: string;
   readonly result: unknown;
@@ -65,7 +67,7 @@ async function operationCount(runtime: OfflineExternalEditRuntime, editSessionId
  */
 export async function runToolSession(
   projectId: string,
-  invocations: readonly ToolInvocation[],
+  invocations: readonly ToolInvocation[] | ((execute: ExecuteTool) => Promise<void>),
   options: { readonly apply: boolean; readonly summary?: string; readonly verifySnapshot?: () => Promise<void> },
 ): Promise<SessionOutcome> {
   const runtime = await OfflineExternalEditRuntime.create(projectId, editorUrl(projectId));
@@ -77,13 +79,16 @@ export async function runToolSession(
     const editSessionId = editSessionIdOf(begun);
     await options.verifySnapshot?.();
     const executions: ToolExecution[] = [];
-    for (const invocation of invocations) {
+    const execute: ExecuteTool = async (invocation) => {
       const result = await runtime.execute(invocation.tool, { ...invocation.args, editSessionId });
       if (options.verifySnapshot && isFailedToolResult(result)) {
         throw new CliError(`${invocation.tool}: ${toolFailureReason(result)}`);
       }
       executions.push({ tool: invocation.tool, result });
-    }
+      return result;
+    };
+    if (typeof invocations === 'function') await invocations(execute);
+    else for (const invocation of invocations) await execute(invocation);
     // A commit needs staged changes; an operation that legitimately changes nothing
     // (all imported files were duplicates, an idempotent re-run) must not fail. Ask
     // the session what it staged and discard instead of reviewing an empty draft.

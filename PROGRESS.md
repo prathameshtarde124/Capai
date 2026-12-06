@@ -27,6 +27,13 @@
 - Verified native Whisper Small transcription on the CPU with 22 positive-duration word ranges on the original 11-second speech fixture. Verified both representative frames reached the local SmolVLM model and produced descriptions. The descriptions were generic or inaccurate on some uniform frames. Hindi and Hinglish accuracy and real storytelling footage remain unverified.
 - Added Qwen and SmolVLM entries to the upstream checksummed model manager. The editor lists download sizes and uses the existing install, cancel and remove controls. Running either model requires a separately launched llama.cpp server.
 
+## 4. B-roll milestone
+
+- Added a bounded local Director command for selecting B-roll from approved, analyzed project videos. It refuses stale source fingerprints and confirms the native overlay track, muted state and placement before committing.
+- On the spoken technical fixture, Qwen matched the requested phrase to the second source scene. The native draft selected 5000–5500 ms and placed 15 frames at timeline frame 33 on a new muted overlay.
+- The revised and B-roll renders both decoded as 60 H.264 frames plus AAC. The decoded audio content had the same SHA-256 before and after insertion.
+- Phase 4 remains open for automatic library-scale ingestion, ranking and license/provenance coverage. The existing editor visual embeddings are available separately from the new CLI evidence selection.
+
 ## Remaining verification
 
 - The final production web build, CLI regression suite and model-pack installation checks passed. The model manager recognized both verified GGUF packs in the workspace. The upstream live mirror-absence check expects a ModelScope HTTP 404 and did not observe that response in this environment.

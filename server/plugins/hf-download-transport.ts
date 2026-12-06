@@ -119,7 +119,8 @@ async function downloadSingle(
 function probeRemoteSize(url: string, expectedBytes: number | undefined, signal?: AbortSignal): Promise<number> {
   throwIfDownloadAborted(signal);
   return new Promise<number>((resolve, reject) => {
-    const child = spawn('curl', ['-sS', '--max-time', '60', '-L', '-r', '0-0', '-D', '-', '-o', '/dev/null', url], {
+    const nullDevice = process.platform === 'win32' ? 'NUL' : '/dev/null';
+    const child = spawn('curl', ['-sS', '--max-time', '60', '-L', '-r', '0-0', '-D', '-', '-o', nullDevice, url], {
       stdio: ['ignore', 'pipe', 'pipe'],
     });
     let stdout = '';
@@ -134,7 +135,7 @@ function probeRemoteSize(url: string, expectedBytes: number | undefined, signal?
       if (code !== 0) { reject(new Error(`range probe failed (curl exit ${code})`)); return; }
       const match = /content-range:\s*bytes\s+\d+-\d+\/(\d+)/i.exec(stdout);
       const size = match ? Number(match[1]) : NaN;
-      if (!Number.isFinite(size) || size <= 0 || size > (expectedBytes ?? MAX_CACHE_FILE_BYTES)) {
+      if (!Number.isFinite(size) || size <= 0 || size > Math.max(MAX_CACHE_FILE_BYTES, expectedBytes ?? 0)) {
         reject(new Error(`invalid content-range: ${stdout.slice(0, 160)}`));
         return;
       }

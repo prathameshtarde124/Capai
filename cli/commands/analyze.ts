@@ -14,8 +14,8 @@ import { frameSeekArgs } from '../../server/plugins/extract-frames.ts';
 import { modelCacheDir } from '../../server/plugins/hf-proxy.ts';
 import { probeMediaFile, resolveProbeSource } from '../../server/plugins/probe-media.ts';
 import { detectScenesInFile } from '../../server/plugins/scene-detection.ts';
-import { runtimeProfile } from '../../server/runtime-profile.ts';
 import { flagBoolean, flagText, rejectUnknownFlags, type CommandLine } from '../args.ts';
+import { footageCacheRoot, sourceStamp } from '../footage-cache.ts';
 import { CliError, UsageError } from '../errors.ts';
 import { localInference } from '../local-inference.ts';
 import { printJson, writeStderr, writeStdout } from '../output.ts';
@@ -80,7 +80,6 @@ export async function runAnalyzeCommand(line: CommandLine, json: boolean): Promi
     throw new UsageError('analyze requires a project, --asset <asset ID> and an optional language of auto, hi or en.');
   }
 
-  const profile = runtimeProfile();
   const project = await resolveProject(projectRef);
   const asset = (await readProjectDoc(project.id)).assets.find(({ id }) => id === assetId);
   if (!asset || asset.kind !== 'video' || !asset.src.startsWith('/media/uploads/')) {
@@ -88,14 +87,13 @@ export async function runAnalyzeCommand(line: CommandLine, json: boolean): Promi
   }
   const source = resolveProbeSource(asset.src);
   if (!('kind' in source) || source.kind !== 'local') throw new CliError('The imported video is unavailable.');
-  const before = await stat(source.path);
+  const stamp = await sourceStamp(asset.src, source.path);
   const vision = visionRequested ? await localInference() : null;
   const fingerprint = createHash('sha256').update(JSON.stringify([
-    3, assetId, asset.src, source.path, before.size, before.mtimeMs, before.ctimeMs,
+    4, assetId, stamp,
     speechRequested ? [language, smallModel?.ggmlFile?.sha256] : null, vision?.id ?? null,
   ])).digest('hex');
-  const projectFolder = createHash('sha256').update(project.id).digest('hex');
-  const root = join(profile.rootDir, 'footage-analysis', projectFolder);
+  const root = footageCacheRoot(project.id);
   const destination = join(root, fingerprint);
   const manifestPath = join(destination, 'analysis.json');
   const cached = await readOptionalText(manifestPath);
@@ -158,13 +156,13 @@ export async function runAnalyzeCommand(line: CommandLine, json: boolean): Promi
       scenes.push({ startMs, endMs, frameMs, frame, ...(description ? { description } : {}) });
     }
 
-    const after = await stat(source.path);
-    if (before.size !== after.size || before.mtimeMs !== after.mtimeMs || before.ctimeMs !== after.ctimeMs) {
+    if (stamp !== await sourceStamp(asset.src, source.path)) {
       throw new CliError('The source video changed during analysis. Run analysis again on the current file.');
     }
     const manifest = {
-      version: 3,
+      version: 4,
       assetId,
+      sourceStamp: stamp,
       source: asset.src,
       durationMs,
       streams: streams.map((stream) => ({

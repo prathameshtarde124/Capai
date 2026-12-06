@@ -70,3 +70,15 @@ LLM_LLAMA_CPP_MODEL=capai-vision npm run occ -- analyze "Project name" --asset "
 ```
 
 Set the model alias in the shell environment before running the command on Windows. The native ASR path uses whisper.cpp v1.9.2 and the [pinned Whisper Small Q5_1 companion](https://huggingface.co/ggerganov/whisper.cpp/tree/5359861c739e955e79d9a303bcbc70fb988958b1). Both are distributed under MIT terms. OpenChatCut verifies the model checksum before transcription.
+
+## Insert B-roll from approved analyzed assets
+
+Run analysis with `--vision` and optionally `--transcribe` for each candidate video. Stop the vision server and start the Director server before selecting cutaways. Select the IDs of the authorized videos from the current project's pool.
+
+```sh
+npm run occ -- b-roll "Project name" --assets "asset-id-1,asset-id-2" --instruction "Use a quiet hallway as a cutaway" --at 16s --duration 2s --apply
+```
+
+The CLI checks the clip and asset versions, sends the approved scene descriptions and transcript excerpts to the local model, and allows it to abstain. It trims the source window to the requested duration and stages it on a muted overlay track. The existing clip remains on its original track with its original audio. Omit `--apply` to validate the draft and discard it.
+
+This CLI path ranks evidence for up to 32 scenes at a time. The upstream editor's separate local visual semantics pack provides project-wide embedding search. The CLI currently uses scene descriptions and speech evidence, and requires the user to select the authorized candidate assets.

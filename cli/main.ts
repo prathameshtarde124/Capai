@@ -25,6 +25,7 @@ Usage
   occ tools ls [--all] [--json]
   occ tools call <tool> [--args '<json>' | --args @file.json] [--apply] [--json]
   occ edit --ops '[{"tool":"set_aspect_ratio","args":{"ratio":"9:16"}}]' [--apply] [--json]
+  occ b-roll <project> --assets <ids> --instruction "<scene>" --at <frame|4s> [--duration <frames|2s>] [--apply] [--json]
   occ analyze <project> --asset <id> [--transcribe] [--language auto|hi|en] [--vision] [--json]
   occ local-edit <project> --instruction "<edit>" [--apply] [--json]
   occ where [--json]

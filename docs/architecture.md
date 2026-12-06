@@ -27,4 +27,4 @@ The derived cache stores one versioned manifest and associated JPEGs per source 
 | Rendering and QA | Remotion compositions, FFmpeg encoding and upstream export inspection |
 | Model packs | Pinned downloads with checksum verification, installation and removal |
 
-The new analysis command supplies derived evidence. Automatic scene retrieval and placement, story and genre orchestration, preview review and repair, and the redesigned conversational workspace are tracked in [PLAN.md](../PLAN.md).
+The B-roll command filters cached scene evidence to explicitly selected project assets and verifies that each source matches the analyzed file. The local Director selects a candidate or abstains. A native draft creates a muted overlay, places the exact source window over the original clip and commits both changes as one revision. Fully automated batch library indexing, story and genre orchestration, preview repair and the redesigned workspace are tracked in [PLAN.md](../PLAN.md).

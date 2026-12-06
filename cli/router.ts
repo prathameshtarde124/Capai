@@ -5,6 +5,7 @@
 import { flagBoolean, type CommandLine } from './args.ts';
 import { UsageError } from './errors.ts';
 import { runAnalyzeCommand } from './commands/analyze.ts';
+import { runBrollCommand } from './commands/b-roll.ts';
 import { runEditCommand } from './commands/edit.ts';
 import { runExportCommand } from './commands/export.ts';
 import { runItemCommand } from './commands/item.ts';
@@ -29,6 +30,8 @@ export async function runCommand(commandLine: CommandLine): Promise<void> {
       return runToolsCommand(positionals, commandLine, json);
     case 'edit':
       return runEditCommand(subLine(commandLine, positionals), json);
+    case 'b-roll':
+      return runBrollCommand(subLine(commandLine, positionals), json);
     case 'analyze':
       return runAnalyzeCommand(subLine(commandLine, positionals), json);
     case 'local-edit':
